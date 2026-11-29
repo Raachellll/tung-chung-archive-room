@@ -412,13 +412,13 @@ var photoShown = {}, rasterOn = {A:{},B:{}};
 
 var RASTER = {
   A:[
-    {id:'9sea1',label:'9SEA 1',url:'assets/rasters/9SEA_1.png',bounds:[[22.273607952312364,113.89769308407159],[22.300758044667496,113.93413201704129]],z:400,on:true}
+    {id:'9sea1',label:'9SEA 1',url:'assets/rasters/9SEA_1.jpg',bounds:[[22.273607952312364,113.89769308407159],[22.300758044667496,113.93413201704129]],z:400,on:true}
   ],
   B:[
-    {id:'a0',label:'9SEA 0',url:'assets/rasters/9SEA_0.png',bounds:[[22.273607952312364,113.89769308407159],[22.300758044667496,113.93413201704129]],z:400,on:true},
-    {id:'b1',label:'9SEB 1',url:'assets/rasters/9SEB_1.png',bounds:[[22.27366640132881,113.93408524462212],[22.300808410150857,113.9705172786357]],z:401,on:true},
-    {id:'c2',label:'9SEC 2',url:'assets/rasters/9SEC_2.png',bounds:[[22.246516297786957,113.89774686844221],[22.27366640132881,113.93417871714662]],z:402,on:true},
-    {id:'d3',label:'9SED 3',url:'assets/rasters/9SED_3.png',bounds:[[22.246574667863168,113.93413201704129],[22.27371669879668,113.97055697747854]],z:403,on:true}
+    {id:'a0',label:'9SEA 0',url:'assets/rasters/9SEA_0.jpg',bounds:[[22.273607952312364,113.89769308407159],[22.300758044667496,113.93413201704129]],z:400,on:true},
+    {id:'b1',label:'9SEB 1',url:'assets/rasters/9SEB_1.jpg',bounds:[[22.27366640132881,113.93408524462212],[22.300808410150857,113.9705172786357]],z:401,on:true},
+    {id:'c2',label:'9SEC 2',url:'assets/rasters/9SEC_2.jpg',bounds:[[22.246516297786957,113.89774686844221],[22.27366640132881,113.93417871714662]],z:402,on:true},
+    {id:'d3',label:'9SED 3',url:'assets/rasters/9SED_3.jpg',bounds:[[22.246574667863168,113.93413201704129],[22.27371669879668,113.97055697747854]],z:403,on:true}
   ]
 };
 
@@ -434,7 +434,7 @@ function clearHalo(){if(halo){map.removeLayer(halo);halo=null;}}
 function haloAt(ll){clearHalo();halo=L.circleMarker(ll,{radius:20,color:'#c8862a',weight:3,fill:false,interactive:false,pane:'pane_halo'}).addTo(map);}
 
 function initMap(){
-  map=L.map('map',{zoomControl:true,minZoom:1,maxZoom:28}).setView([22.285,113.925],13);
+  map=L.map('map',{preferCanvas:true,zoomControl:true,minZoom:11,maxZoom:18,zoomSnap:0.5}).setView([22.285,113.925],13);
   map.attributionControl.setPrefix('');
   L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
     maxZoom:17,
@@ -443,7 +443,7 @@ function initMap(){
   map.createPane('pane_halo');map.getPane('pane_halo').style.zIndex='530';
   RASTER.A.concat(RASTER.B).forEach(function(r){
     map.createPane('pane_'+r.id);map.getPane('pane_'+r.id).style.zIndex=r.z;
-    r.layer=L.imageOverlay(r.url,r.bounds,{pane:'pane_'+r.id});
+    r.layer=L.imageOverlay(r.url,r.bounds,{pane:'pane_'+r.id,interactive:false,opacity:1});
   });
   map.createPane('pane_photos');map.getPane('pane_photos').style.zIndex='510';
   map.createPane('pane_villages');map.getPane('pane_villages').style.zIndex='520';
