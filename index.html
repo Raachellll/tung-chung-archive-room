@@ -223,6 +223,8 @@ h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif}
 .crossrow .tx{min-width:0}
 .crossrow .tx span{display:block}
 path.sel-marker{stroke:var(--ink);stroke-width:4}
+.archive-dot{background:transparent;border:none}
+.archive-dot .dot-inner{display:block;border-radius:50%;box-sizing:border-box}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 
@@ -424,7 +426,7 @@ var PEOPLE = {"石榴埔村":[{"name":"羅際群","meta":{"姓名":"羅際群（
 
 var NEAR = 3000;
 var map = null, cluster = null, vGroup = null, halo = null;
-var active = null, selPhoto = -1, selVillage = -1;
+var active = null, selPhoto = -1, selVillage = -1, suppressMapClick = 0;
 var photoShown = {}, rasterOn = {A:{},B:{}};
 
 var RASTER = {
@@ -446,7 +448,25 @@ function hav(a,b){var R=6371000,d=(b[0]-a[0])*Math.PI/180,e=(b[1]-a[1])*Math.PI/
 function photoURL(f){var n=pval(f,'File Name');return n?'assets/images/'+encodeURI(n)+'.jpg':'';}
 function subject(f){var s=pval(f,'Photo_Subject'),i=s.indexOf('(');return (i>-1?s.slice(0,i):s).trim()||'(未分類)';}
 function safe(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:'';}
+function photoColor(f){return pval(f,'Place')==='田心村'?'#b98a4a':pval(f,'Place')==='䃟頭村'?'#8c7d45':'#a85f38';}
+function dotIcon(color,selected,village){
+  var size=selected?18:14, half=size/2;
+  var border=village?(selected?'3px solid #8a4a24':'1.5px solid #232323'):(selected?'3px solid #8a4a24':'1px solid #232323');
+  var bg=selected?'#ffd43b':color;
+  var html='<span class="dot-inner" style="width:'+size+'px;height:'+size+'px;margin:-'+half+'px 0 0 -'+half+'px;border-radius:50%;border:'+border+';background:'+bg+';box-sizing:border-box;"></span>';
+  return L.divIcon({className:'archive-dot',html:html,iconSize:[size,size],iconAnchor:[half,half]});
+}
 function nearest(f,list){var c=coord(f);if(!c)return [];return list.map(function(x,i){return {i:i,d:hav(c,coord(x))};}).filter(function(x){return x.d<=NEAR;}).sort(function(a,b){return a.d-b.d;});}
+function nearestLayerAt(ll,group,source,radius){
+  var best=-1,bd=radius;
+  group.eachLayer(function(m){var c=coord(m.feature);if(!c)return;var d=hav(ll,c);if(d<bd){bd=d;best=source.indexOf(m.feature);}});
+  return best;
+}
+function mapPick(ll){
+  if(Date.now()-suppressMapClick<200)return;
+  if(active==='A'){var pi=nearestLayerAt(ll,cluster,PHOTOS,90);if(pi>=0)selectPhoto(pi);}
+  else if(active==='B'){var vi=nearestLayerAt(ll,vGroup,VILLAGES,90);if(vi>=0)selectVillage(vi);}
+}
 function clearHalo(){if(halo){map.removeLayer(halo);halo=null;}}
 function haloAt(ll){clearHalo();halo=L.circleMarker(ll,{radius:20,color:'#c8862a',weight:3,fill:false,interactive:false,pane:'pane_halo'}).addTo(map);}
 
@@ -466,16 +486,26 @@ function initMap(){
   map.createPane('pane_villages');map.getPane('pane_villages').style.zIndex='520';
   cluster=L.featureGroup();
   vGroup=L.featureGroup();
+  var photoGroups={};
+  PHOTOS.forEach(function(f,i){var c=coord(f);if(!c)return;var k=c[0].toFixed(6)+','+c[1].toFixed(6);(photoGroups[k]=photoGroups[k]||[]).push(i);});
   PHOTOS.forEach(function(f,i){
     var c=coord(f);if(!c)return;
-    var m=L.circleMarker(c,{radius:7,color:'#232323',weight:1,fillColor:pval(f,'Place')==='田心村'?'#b98a4a':pval(f,'Place')==='䃟頭村'?'#8c7d45':'#a85f38',fillOpacity:1,pane:'pane_photos'});
-    m.on('click',function(){selectPhoto(i);});m.feature=f;photoShown[i]=m;
+    var key=c[0].toFixed(6)+','+c[1].toFixed(6), g=photoGroups[key]||[i], pos=c;
+    if(g.length>1){
+      var k=g.indexOf(i), n=g.length, ang=2*Math.PI*k/n, rad=48;
+      pos=[c[0]+rad/111320*Math.sin(ang), c[1]+rad/(111320*Math.cos(c[0]*Math.PI/180))*Math.cos(ang)];
+    }
+    var color=photoColor(f);
+    var m=L.marker(pos,{icon:dotIcon(color,false),pane:'pane_photos'});
+    m._dotColor=color;
+    m.on('click',function(){suppressMapClick=Date.now();selectPhoto(i);});m.feature=f;photoShown[i]=m;
   });
   VILLAGES.forEach(function(f,i){
     var c=coord(f);if(!c)return;
-    var m=L.circleMarker(c,{radius:7,color:'#232323',weight:1.5,fillColor:'#7a5a30',fillOpacity:1,pane:'pane_villages'});
-    m.on('click',function(){selectVillage(i);});m.feature=f;vGroup.addLayer(m);
+    var m=L.marker(c,{icon:dotIcon('#7a5a30',false,true),pane:'pane_villages'});
+    m.on('click',function(){suppressMapClick=Date.now();selectVillage(i);});m.feature=f;vGroup.addLayer(m);
   });
+  map.on('click',function(e){mapPick(e.latlng);});
 }
 
 function passesFilter(f){
@@ -643,18 +673,18 @@ function renderLeftB(){
 
 function markPhoto(i){
   PHOTOS.forEach(function(f,k){
-    var m=photoShown[k];if(!m)return;var p=f.properties;
-    m.setStyle({radius:k===i?12:7,color:k===i?'#8a4a24':'#232323',weight:k===i?4:1,fillColor:k===i?'#ffd43b':(pval(f,'Place')==='田心村'?'#b98a4a':pval(f,'Place')==='䃟頭村'?'#8c7d45':'#a85f38')});
-    if(k===i&&m.getElement())m.getElement().classList.add('sel-marker');
-    else if(m.getElement())m.getElement().classList.remove('sel-marker');
+    var m=photoShown[k];if(!m)return;var sel=k===i;
+    m.setIcon(dotIcon(m._dotColor||photoColor(f),sel,false));
+    var el=m.getElement();if(el)el.classList.toggle('sel-marker',sel);
   });
 }
 
 function markVillage(i){
   var k=0;
   vGroup.eachLayer(function(m){
-    var idx=k++;
-    m.setStyle({radius:idx===i?12:7,color:idx===i?'#8a4a24':'#232323',weight:idx===i?4:1.5,fillColor:idx===i?'#ffd43b':'#7a5a30'});
+    var idx=k++,sel=idx===i;
+    m.setIcon(dotIcon('#7a5a30',sel,true));
+    var el=m.getElement();if(el)el.classList.toggle('sel-marker',sel);
   });
 }
 
