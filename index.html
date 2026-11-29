@@ -245,16 +245,16 @@ path.sel-marker{stroke:var(--ink);stroke-width:4}
 .toc-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 10px;font-size:13px;border-left:2px solid transparent;color:var(--ink)}
 .toc-list button:hover{background:rgba(168,130,78,.12)}
 .toc-list button.active{border-left-color:var(--rust);background:#fbf1e6;color:var(--rust-deep);font-weight:500}
-.page.file{background:var(--paper2);position:relative;font-family:"標楷體","DFKai-SB","BiauKai","Kaiti SC","STKaiti","KaiTi","AR PL UKai TC",serif;font-weight:400;color:#33302a;font-size:19px;line-height:2.05;letter-spacing:.02em}
-.file-head{border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:14px}
-.file-head h3{margin:0 0 8px;font-size:24px;line-height:1.5;letter-spacing:.06em;color:var(--wood);font-weight:400}
-.file-meta{display:flex;flex-wrap:wrap;gap:6px}
+.page.file{background:var(--paper2);position:relative;display:block;align-items:stretch;justify-content:flex-start;text-align:left;padding-top:28px;font-family:"標楷體","DFKai-SB","BiauKai","Kaiti SC","STKaiti","KaiTi","AR PL UKai TC",serif;font-weight:400;color:#33302a;font-size:19px;line-height:2.05;letter-spacing:.02em}
+.file-head{border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:14px;text-align:center}
+.file-head h3{margin:0 0 8px;font-size:24px;line-height:1.5;letter-spacing:.06em;color:var(--wood);font-weight:400;text-align:center}
+.file-meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .file-meta span{font-family:inherit;font-size:14px;line-height:1.6;background:var(--brass-soft);color:#6b4d1d;border-radius:14px;padding:3px 10px}
-.file-name-note{font-size:14px;color:var(--muted);margin-top:6px}
+.file-name-note{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
 .fsec{margin:0 0 14px}
-.fsec h4{font-family:inherit;font-size:17px;color:var(--green-deep);margin:0 0 6px;letter-spacing:.08em;font-weight:400}
-.fsec ul{margin:0;padding-left:18px}
-.fsec li{margin:0 0 7px}
+.fsec h4{font-family:inherit;font-size:17px;color:var(--green-deep);margin:0 0 6px;letter-spacing:.08em;font-weight:400;text-align:center}
+.fsec ul{margin:0;padding-left:22px;text-align:left}
+.fsec li{margin:0 0 7px;text-align:left}
 .hand{font-family:inherit}
 .page.file .hand{font-size:inherit;line-height:inherit;color:inherit;letter-spacing:inherit}
 .fsec li::marker{color:var(--brass)}
@@ -804,6 +804,7 @@ function renderTOC(){
 function renderPerson(){
   var v=BOOK.village,p=PEOPLE[v][BOOK.pi];
   var host=document.getElementById('filePage');host.textContent='';
+  if(host)host.scrollTop=0;
   var head=el('div','file-head');
   head.appendChild(el('h3','hand',p.name));
   var meta=el('div','file-meta');
@@ -831,6 +832,7 @@ function renderPerson(){
   foot.appendChild(el('span','book-index',(idx+1)+' / '+BOOK.flat.length));
   foot.appendChild(next);
   host.appendChild(foot);
+  if(host)host.scrollTop=0;
 }
 function goBook(i){
   i=Math.max(0,Math.min(BOOK.flat.length-1,i));
