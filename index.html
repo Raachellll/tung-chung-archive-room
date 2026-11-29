@@ -234,7 +234,8 @@ path.sel-marker{stroke:var(--ink);stroke-width:4}
 .book::before{content:'';position:absolute;top:0;bottom:0;left:290px;width:1px;background:linear-gradient(180deg,transparent,rgba(122,106,76,.35),transparent);z-index:3}
 .book-spine{position:absolute;top:0;bottom:0;left:290px;width:14px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,.16),transparent 60%);z-index:2;pointer-events:none}
 .page{overflow:auto;min-height:0;padding:24px 22px}
-.page.toc{background:#f1e8d4;border-right:1px solid var(--line)}
+.page.toc{background:#f1e8d4;border-right:1px solid var(--line);display:block;align-items:stretch;justify-content:flex-start;text-align:left}
+.toc-head{text-align:left}
 .page.file{background:var(--paper2);position:relative}
 .toc-head h2{margin:0;font-size:18px;letter-spacing:.18em}
 .toc-head p{margin:6px 0 0;font-size:11px;color:var(--muted)}
@@ -800,6 +801,8 @@ function renderTOC(){
     });
     g.appendChild(ul);host.appendChild(g);
   });
+  var toc=host.parentElement;
+  if(toc)toc.scrollTop=0;
 }
 function renderPerson(){
   var v=BOOK.village,p=PEOPLE[v][BOOK.pi];
