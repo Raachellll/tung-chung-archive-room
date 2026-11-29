@@ -464,7 +464,7 @@ function initMap(){
   });
   map.createPane('pane_photos');map.getPane('pane_photos').style.zIndex='510';
   map.createPane('pane_villages');map.getPane('pane_villages').style.zIndex='520';
-  cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyDistanceMultiplier:2});
+  cluster=L.featureGroup();
   vGroup=L.featureGroup();
   PHOTOS.forEach(function(f,i){
     var c=coord(f);if(!c)return;
@@ -505,7 +505,7 @@ function syncLayers(){
     });
     var shown=[];
     PHOTOS.forEach(function(f,i){if(photoShown[i]&&passesFilter(f))shown.push(photoShown[i]);});
-    cluster.clearLayers();cluster.addLayers(shown);cluster.addTo(map);
+    cluster.clearLayers();shown.forEach(function(m){cluster.addLayer(m);});cluster.addTo(map);
   }else{
     RASTER.B.forEach(function(r){
       var btn=document.querySelector('#rasterChips [data-raster="'+r.id+'"]');
