@@ -24,11 +24,9 @@ h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif}
 
 /* ============ 入口：檔案室雙路徑 ============ */
 #room{min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#eadfc6 0%,#ddc9a0 52%,#c7ab78 100%);}
+  background:url('assets/images/entry-desk.webp') center/cover no-repeat,linear-gradient(180deg,#eadfc6 0%,#ddc9a0 52%,#c7ab78 100%);}
 #room::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% -10%,rgba(255,255,255,.4) 0,transparent 42%),
-             radial-gradient(ellipse at 12% 100%,rgba(61,51,39,.16) 0,transparent 38%),
-             radial-gradient(ellipse at 88% 100%,rgba(61,51,39,.16) 0,transparent 38%);}
+  background:linear-gradient(180deg,rgba(59,38,18,.38) 0%,rgba(59,38,18,.22) 42%,rgba(59,38,18,.42) 100%);}
 .wall{position:absolute;inset:0 0 26vh 0;z-index:0;
   background:
     repeating-linear-gradient(180deg,transparent 0 116px,rgba(74,45,22,.20) 116px 125px),
@@ -125,6 +123,50 @@ h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif}
 .hint{position:absolute;bottom:3.5vh;left:50%;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--wood);
   background:rgba(245,240,230,.92);padding:7px 16px;border-radius:20px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.1);white-space:nowrap}
 .hint kbd{font-family:ui-monospace,monospace;background:#e7d9bd;border:1px solid #b5a48c;border-radius:3px;padding:1px 5px;margin:0 3px}
+
+/* ============ 書桌筆記本入口 ============ */
+.wall,.aisle,.floor,.floor-box,.stage-sign,.hint{display:none!important}
+.room-title{padding-top:4.5vh}
+.room-title h1{font-size:clamp(28px,4.2vw,42px);color:#fff8e9;text-shadow:0 2px 12px rgba(45,27,10,.55)}
+.room-eyebrow{color:#f3dfb8}
+.room-sub{color:#fff1d8;text-shadow:0 1px 8px rgba(45,27,10,.5)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:1vh 5vw 7vh;gap:0}
+.notebook{position:relative;z-index:5;width:min(880px,94vw);display:grid;grid-template-columns:1fr 1fr;
+  perspective:1500px;filter:drop-shadow(0 30px 34px rgba(45,27,10,.42))}
+.spiral{position:absolute;left:50%;top:2%;bottom:2%;width:24px;transform:translateX(-50%);z-index:4;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(74,48,22,.55) 0 5px,transparent 5px 19px);border-radius:12px}
+.spiral::before,.spiral::after{content:'';position:absolute;top:0;bottom:0;width:5px;background:rgba(74,48,22,.28);border-radius:4px}
+.spiral::before{left:0}.spiral::after{right:0}
+.page{position:relative;min-height:min(54vh,430px);border:0;padding:34px 28px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:13px;text-align:center;color:var(--ink);overflow:hidden;cursor:pointer;
+  background:linear-gradient(160deg,#fbf3e2 0%,#eee0c1 100%);transition:transform .25s ease,box-shadow .25s ease}
+.page::before{content:'';position:absolute;inset:18px 16px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 25px,rgba(126,101,71,.13) 25px 26px);border-radius:12px}
+.page-a{border-radius:22px 6px 6px 22px;transform-origin:right center}
+.page-b{border-radius:6px 22px 22px 6px;transform-origin:left center}
+.page:hover,.page:focus-visible{transform:translateY(-6px) rotateY(4deg)}
+.page-b:hover,.page-b:focus-visible{transform:translateY(-6px) rotateY(-4deg)}
+.page-icon{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(150,106,53,.12);border:1px solid rgba(150,106,53,.25);color:var(--wood)}
+.page-icon svg{width:30px;height:30px}
+.page-title{font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(20px,2.4vw,25px);letter-spacing:.14em}
+.page-count{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.08em;background:rgba(150,106,53,.12);
+  border:1px solid rgba(150,106,53,.25);border-radius:20px;padding:3px 11px}
+.page-desc{font-size:12px;line-height:1.75;opacity:.86;max-width:250px}
+.page-cta{margin-top:auto;padding-top:6px;font-size:13px;letter-spacing:.26em;border-bottom:1px solid rgba(90,62,31,.5);padding-bottom:3px}
+.flip-sheet{position:absolute;inset:0;z-index:20;opacity:0;pointer-events:none;background:linear-gradient(160deg,#fbf3e2,#e7d3aa);transform-origin:center;transform:rotateY(88deg)}
+#room.flipping .flip-sheet{opacity:1;animation:pageFlip .48s ease forwards}
+#room.flipping .page-a{animation:flipLeft .48s ease forwards}
+#room.flipping .page-b{animation:flipRight .48s ease forwards}
+@keyframes pageFlip{0%{transform:rotateY(88deg)}100%{transform:rotateY(0deg)}}
+@keyframes flipLeft{to{transform:rotateY(-150deg)}}
+@keyframes flipRight{to{transform:rotateY(150deg)}}
+.master-count-hidden{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (max-width:720px){
+  .page{min-height:300px;padding:24px 16px}
+  .page-desc{display:none}
+  .spiral{width:16px}
+}
 
 /* ============ 工作區 ============ */
 #workspace{display:none;height:100vh;flex-direction:column}
@@ -286,27 +328,29 @@ path.sel-marker{stroke:var(--ink);stroke-width:4}
   </div>
 
   <div class="stage">
-    <div class="aisle" aria-hidden="true">
-      <div class="stem"></div>
-      <div class="fork fork-left"></div>
-      <div class="fork fork-right"></div>
-      <div class="chevrons"><span>▾</span><span>▾</span></div>
-    </div>
-
-    <button class="booklet master-book" id="masterBook" type="button" onclick="openMaster()">
-      <span class="bk-spine" aria-hidden="true"></span>
-      <span class="bk-cover master-cover">
-        <span class="door-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 7.5h7M9 10.5h5"/></svg>
+    <div class="notebook" id="masterBook" aria-label="東涌檔案筆記本">
+      <div class="spiral" aria-hidden="true"></div>
+      <button class="page page-a" type="button" onclick="enterDrawer('A')">
+        <span class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>
         </span>
-        <span class="door-tag">東涌檔案總書</span>
-        <span class="door-desc">一九九二年歷史影像・田野訪談紀錄合訂本</span>
-        <span class="door-count" id="masterCount"></span>
-        <span class="door-cta">打開</span>
-      </span>
-    </button>
-
-    <div class="stage-sign">翻開總書，選擇檔案分冊</div>
+        <span class="page-title">歷史影像檔案櫃</span>
+        <span class="page-count" id="countA"></span>
+        <span class="page-desc">1992 年村落影像、祠堂與祭祀景物，按地點與主題檢索。</span>
+        <span class="page-cta">翻開影像分冊</span>
+      </button>
+      <button class="page page-b" type="button" onclick="enterDrawer('B')">
+        <span class="page-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </span>
+        <span class="page-title">田野訪談紀錄</span>
+        <span class="page-count" id="countB"></span>
+        <span class="page-desc">口述訪談摘錄、村落詞彙共現網絡與在地記憶。</span>
+        <span class="page-cta">翻開訪談分冊</span>
+      </button>
+      <div class="flip-sheet" aria-hidden="true"></div>
+      <span class="master-count-hidden" id="masterCount"></span>
+    </div>
   </div>
 
   <div class="floor"></div>
@@ -315,36 +359,8 @@ path.sel-marker{stroke:var(--ink);stroke-width:4}
   <div class="hint">翻開總書後，選擇歷史影像或田野訪談分冊</div>
 </div>
 
-<!-- ===== 總書翻開 · 分冊選擇 ===== -->
-<div class="master-overlay" id="masterOverlay" role="dialog" aria-modal="true" aria-label="選擇檔案分冊">
-  <div class="master-spread">
-    <div class="spread-head">
-      <p class="room-eyebrow">TUNG CHUNG ARCHIVE ROOM</p>
-      <h2>檔案分冊</h2>
-      <span class="room-rule" aria-hidden="true"></span>
-      <p class="spread-sub">請選擇要進入的檔案路徑</p>
-    </div>
-    <div class="spread-choices">
-      <button class="choice book-a" type="button" onclick="enterDrawer('A')">
-        <span class="door-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>
-        </span>
-        <span class="choice-tag">歷史影像檔案櫃</span>
-        <span class="choice-count" id="countA"></span>
-        <span class="choice-desc">1992 年村落影像、祠堂與祭祀景物，按地點與主題檢索。</span>
-      </button>
-      <button class="choice book-b" type="button" onclick="enterDrawer('B')">
-        <span class="door-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-        </span>
-        <span class="choice-tag">田野訪談紀錄</span>
-        <span class="choice-count" id="countB"></span>
-        <span class="choice-desc">口述訪談摘錄、村落詞彙共現網絡與在地記憶。</span>
-      </button>
-    </div>
-    <button class="spread-back" type="button" onclick="closeMaster()">合上總書</button>
-  </div>
-</div>
+<!-- ===== 總書覆層（保留給返回／鍵盤流程使用） ===== -->
+<div class="master-overlay" id="masterOverlay" role="dialog" aria-modal="true" aria-label="選擇檔案分冊"></div>
 
 <!-- ===== 工作區 ===== -->
 <div id="workspace">
@@ -521,7 +537,15 @@ function closeMaster(){
   document.getElementById('masterOverlay').classList.remove('open');
   var b=document.getElementById('masterBook');if(b)b.classList.remove('opening');
 }
-function enterDrawer(k){closeMaster();openDrawer(k);}
+function enterDrawer(k){
+  closeMaster();
+  var room=document.getElementById('room');
+  if(room)room.classList.add('flipping');
+  setTimeout(function(){
+    openDrawer(k);
+    if(room)room.classList.remove('flipping');
+  },480);
+}
 function pullDrawer(k){openDrawer(k);}
 
 function openDrawer(k){
