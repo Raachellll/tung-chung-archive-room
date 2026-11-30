@@ -487,7 +487,7 @@ function initMap(){
   });
   VILLAGES.forEach(function(f,i){
     var c=coord(f);if(!c)return;
-    var m=L.circleMarker(c,{radius:7,color:'#232323',weight:1.5,fillColor:'#7a5a30',fillOpacity:1,pane:'pane_villages'});
+    var m=L.circleMarker(c,{radius:7,color:'#232323',weight:1.5,fillColor:'#72a26f',fillOpacity:1,pane:'pane_villages'});
     m.on('click',function(){selectVillage(i);});m.feature=f;vGroup.addLayer(m);
   });
 }
@@ -667,7 +667,7 @@ function markVillage(i){
   var k=0;
   vGroup.eachLayer(function(m){
     var idx=k++,sel=idx===i;
-    m.setStyle({radius:sel?12:7,color:sel?'#8a4a24':'#232323',weight:sel?4:1.5,fillColor:sel?'#ffd43b':'#7a5a30'});
+    m.setStyle({radius:sel?12:7,color:sel?'#a33b32':'#232323',weight:sel?4:1.5,fillColor:sel?'#ffd43b':'#72a26f'});
   });
 }
 
