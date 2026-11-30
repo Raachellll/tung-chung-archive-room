@@ -453,7 +453,7 @@ function selectSmartPhoto(i){
   var el=m.getElement&&m.getElement();
   if(el){selectPhoto(i);return;}
   var done=false;
-  var fallback=setTimeout(function(){if(!done){done=true;selectPhoto(i);}},1500);
+  var fallback=setTimeout(function(){if(!done&&m.getElement&&m.getElement()){done=true;selectPhoto(i);}},1500);
   try{
     cluster.zoomToShowLayer(m,function(){
       if(done)return;done=true;clearTimeout(fallback);selectPhoto(i);
